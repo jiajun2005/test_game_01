@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://bphj6vjf0r63l"]
+
+[ext_resource type="PackedScene" uid="uid://b71ecf6e0w5re" path="res://models/table/Table.glb" id="1_table"]
+[ext_resource type="PackedScene" uid="uid://cedej6hx65av8" path="res://models/compact/CompactBalance.glb" id="2_scale"]
+
+[sub_resource type="StandardMaterial3D" id="Shade"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.065, 0.028, 0.075, 0.44)
+
+[sub_resource type="CylinderMesh" id="Contact"]
+material = SubResource("Shade")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.002
+radial_segments = 40
+
+[sub_resource type="Environment" id="Room"]
+background_mode = 1
+background_color = Color(0.048, 0.055, 0.085, 1)
+
+[node name="PlayerTable" type="Node3D" unique_id=311131788]
+
+[node name="Table" parent="." unique_id=680464821 instance=ExtResource("1_table")]
+
+[node name="Balance" parent="." unique_id=2001048590 instance=ExtResource("2_scale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+
+[node name="ContactShadow" type="MeshInstance3D" parent="." unique_id=1778193637]
+transform = Transform3D(2.48, 0, 0, 0, 1, 0, 0, 0, 1.6, 0.12, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("Contact")
+
+[node name="PlayerCamera" type="Camera3D" parent="." unique_id=2145698252]
+transform = Transform3D(-4.371139e-08, 0.75470954, -0.656059, 0, 0.656059, 0.75470954, 1, 3.29894e-08, -2.867725e-08, -13, 18.655, 0)
+environment = SubResource("Room")
+current = true
+fov = 45.0

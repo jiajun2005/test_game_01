@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cards/skill_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://cards/lightning.svg" id="2"]
+[ext_resource type="Script" path="res://cards/lightning.gd" id="3"]
+
+[node name="SkillCard" type="Control"]
+custom_minimum_size = Vector2(160, 240)
+offset_right = 320.0
+offset_bottom = 480.0
+pivot_offset = Vector2(160, 240)
+mouse_default_cursor_shape = 2
+script = ExtResource("1")
+"名称" = "落雷"
+"效果" = "对指定随从造成 3 点伤害。"
+"卡图" = ExtResource("2")
+"效果脚本" = ExtResource("3")
