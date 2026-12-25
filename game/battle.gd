@@ -13,6 +13,8 @@ const LINE := Color("304360")
 const LIMIT := 25
 const PILES := [Rect2(26,578,190,46), Rect2(235,578,190,46)]
 const CLOSE := Rect2(939,14,130,42)
+const DrawRules = preload("res://cards/draw_rules.gd")
+@onready var turn_button: Button = $EndTurn
 const BUTTON := Rect2(811,537,260,61)
 enum Phase { PLAYER, ENEMY, FINISHED }
 
@@ -39,12 +41,29 @@ var dragging: Card
 var pointer := Vector2.ZERO
 var font := SystemFont.new()
 var overlay := Control.new()
+var tips := preload("res://cards/card_tips.gd").new()
+
+func _process(_delta: float) -> void:
+	var candidate: Card
+	if not dragging:
+		if viewing >= 0:
+			for view in previews:
+				if view.get_global_rect().has_point(pointer):
+					candidate = view
+					break
+		else:
+			candidate = _hit_card()
+	tips.inspect(candidate)
+
 var k := 1.0
 
 func _ready() -> void:
 	font.font_names = PackedStringArray(["Microsoft YaHei","Noto Sans CJK SC"])
 	font.font_weight = 600
 	units.resize(8)
+	_setup_button()
+	add_child(tips)
+	get_window().mouse_exited.connect(func(): pointer = Vector2(-100,-100))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pile_layer)
 	pile_layer.mouse_filter = MOUSE_FILTER_IGNORE
@@ -59,7 +78,23 @@ func _ready() -> void:
 	for i in 10:
 		deck.append(_make_card(i < 3))
 	deck.shuffle()
-	_begin_turn()
+	_layout()
+	preload("res://cards/vanguard.gd").deploy(deck,_deploy_opening)
+	if phase != Phase.FINISHED: _begin_turn()
+
+func _deploy_opening(c: Unit, i: int) -> bool:
+	_summon(c,i,false)
+	_resolve()
+	return phase != Phase.FINISHED
+
+func _summon(c: Unit, i: int, enemy: bool) -> void:
+	spent.erase(i)
+	c.enemy = enemy
+	c.compact = true
+	c.queue_redraw()
+	units[i] = c
+	_note(c.名称 + "入场 · " + _slot_name(i))
+	c.execute_effect(c)
 
 func _make_card(minion: bool) -> Card:
 	var c: Card = (MINION if minion else SKILL).instantiate()
@@ -74,24 +109,32 @@ func _make_card(minion: bool) -> Card:
 
 func _draw_cards(count: int) -> void:
 	for i in count:
-		if deck.is_empty():
-			deck.append_array(discard)
-			discard.clear()
-			deck.shuffle()
-		if deck.is_empty(): break
-		var c: Card = deck.pop_back()
-		if c is Unit:
-			c.compact = false
-			c.血量 = c.get_meta("base_hp")
-			c.queue_redraw()
-		hand.append(c)
+		DrawRules.draw_one(deck,hand,discard)
+
+func _setup_button() -> void:
+	turn_button.add_theme_font_override("font",font)
+	turn_button.add_theme_font_size_override("font_size",21)
+	for state in ["normal","hover","pressed","disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = {"normal":GOLD,"hover":WHITE,"pressed":MINT,"disabled":LINE}[state]
+		style.set_corner_radius_all(12)
+		turn_button.add_theme_stylebox_override(state,style)
+		var key: String = "font_color" if state=="normal" else "font_"+state+"_color"
+		turn_button.add_theme_color_override(key,WHITE if state=="disabled" else Color("111e32"))
+	turn_button.pressed.connect(_turn_pressed)
+
+func _turn_pressed() -> void:
+	if viewing >= 0 or dragging: return
+	if phase == Phase.FINISHED:
+		get_tree().reload_current_scene()
+	else:
+		end_turn()
 
 func _begin_turn() -> void:
 	round_no += 1
 	phase = Phase.PLAYER
 	spent.clear()
-	if hand.size() < 6:
-		_draw_cards(6 - hand.size())
+	_draw_cards(DrawRules.PER_TURN)
 	for i in 4:
 		intent.append(_make_card(i < 2))
 	intent.shuffle()
@@ -156,13 +199,7 @@ func _play(c: Card, i: int, enemy: bool) -> bool:
 		return false
 	cards.erase(c)
 	if c is Unit:
-		spent.erase(i)
-		c.enemy = enemy
-		c.compact = true
-		c.queue_redraw()
-		units[i] = c
-		_note("守望者入场 · " + _slot_name(i))
-		c.execute_effect(c)
+		_summon(c,i,enemy)
 	else:
 		_note("落雷 → " + _slot_name(i) + "  −3")
 		c.execute_effect(units[i])
@@ -248,6 +285,10 @@ func _layout() -> void:
 	camera.position = Vector3(-6,29,0)
 	camera.look_at(Vector3(0,4.46,0))
 	overlay.size = size
+	turn_button.position = _screen(BUTTON.position)
+	turn_button.scale = Vector2.ONE*k
+	turn_button.disabled = phase == Phase.ENEMY
+	turn_button.text = ["结束回合","敌方行动中","再来一局"][phase]
 	_layout_pile()
 	slots.clear()
 	for i in 8:
@@ -299,6 +340,7 @@ func _open_pile(index: int) -> void:
 	_cancel()
 	viewing = index
 	get_tree().paused = true
+	turn_button.hide()
 	pile_layer.show()
 	var cards := deck if index == 0 else discard
 	# 从堆顶开始展示副本，不移动或修改原牌。
@@ -311,6 +353,7 @@ func _open_pile(index: int) -> void:
 		if view is Unit:
 			view.血量 = original.get_meta("base_hp")
 			view.攻击力 = original.攻击力
+			view.先遣 = original.先遣
 		view.mouse_filter = MOUSE_FILTER_IGNORE
 		pile_layer.add_child(view)
 		previews.append(view)
@@ -321,6 +364,7 @@ func _close_pile() -> void:
 	previews.clear()
 	viewing = -1
 	pile_layer.hide()
+	turn_button.show()
 	get_tree().paused = false
 	queue_redraw()
 
@@ -348,6 +392,7 @@ func _draw_pile() -> void:
 		pile_layer.draw_string(font,Vector2(0,334),title+"为空",HORIZONTAL_ALIGNMENT_CENTER,1152,24,MUTED)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouse: pointer = event.position
 	if viewing >= 0:
 		if event.is_action_pressed("ui_cancel"):
 			_close_pile()
@@ -371,10 +416,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and pile >= 0:
 			_open_pile(pile)
 			return
-		if event.pressed and on_button:
-			if phase == Phase.FINISHED: get_tree().reload_current_scene()
-			else: end_turn()
-			return
+		if event.pressed and on_button: return
 		if phase != Phase.PLAYER: return
 		if event.pressed:
 			var c := _hit_card()
@@ -423,7 +465,7 @@ func _draw() -> void:
 	for i in intent.size():
 		_text(str(i+1),75+i*99,226,14,GOLD)
 	draw_line(Vector2(28,246),Vector2(422,246),LINE,1)
-	_text("我的手牌   ·   %d" % hand.size(),225,282,19,MINT)
+	_text("我的手牌   ·   %d / %d" % [hand.size(),DrawRules.LIMIT],225,282,19,MINT)
 	if hand.is_empty(): _text("手牌已用完",225,420,17,MUTED)
 	for index in PILES.size():
 		var rect: Rect2 = PILES[index]
@@ -473,9 +515,4 @@ func _draw() -> void:
 	draw_line(Vector2(785,329),Vector2(1097,329),LINE,1)
 	for i in log_lines.size():
 		_text(log_lines[i],941,369+i*36,17,WHITE if i==0 else MUTED)
-	var style := StyleBoxFlat.new()
-	style.bg_color = GOLD if phase != Phase.ENEMY else LINE
-	style.set_corner_radius_all(12)
-	draw_style_box(style,BUTTON)
-	_text(["结束回合","敌方行动中","再来一局"][phase],941,575,21,Color("111e32") if phase!=Phase.ENEMY else MUTED)
 	_text("空格  结束回合      R  重开",941,625,13,MUTED)

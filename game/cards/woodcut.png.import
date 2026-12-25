@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8k2gilprrcp1"
-path="res://.godot/imported/moon.svg-2b5833e05045aaa61e1200f88b465847.ctex"
+uid="uid://c0crmnbs7msel"
+path="res://.godot/imported/woodcut.png-0dc6ec8df29fbe517b755316d59448f2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://cards/moon.svg"
-dest_files=["res://.godot/imported/moon.svg-2b5833e05045aaa61e1200f88b465847.ctex"]
+source_file="res://cards/woodcut.png"
+dest_files=["res://.godot/imported/woodcut.png-0dc6ec8df29fbe517b755316d59448f2.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

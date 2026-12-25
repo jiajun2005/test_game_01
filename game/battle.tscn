@@ -26,3 +26,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2")
+
+[node name="EndTurn" type="Button" parent="Board"]
+offset_left = 811.0
+offset_top = 537.0
+offset_right = 1071.0
+offset_bottom = 598.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "结束回合"

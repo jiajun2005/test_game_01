@@ -27,13 +27,27 @@ var hand_view := false:
 
 var _effect: RefCounted
 var _font := SystemFont.new()
-const GOLD := Color("#e5ba74")
-const INK := Color("#111f31")
+const GOLD := Color("#deb46c")
+const INK := Color("#191d1c")
 
 func _ready() -> void:
 	_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "SimHei"])
 	_font.font_weight = 600
 	resized.connect(queue_redraw)
+	if not Engine.is_editor_hint() and mouse_filter != MOUSE_FILTER_IGNORE:
+		var tips := preload("res://cards/card_tips.gd").new()
+		add_child(tips)
+		tips.top_level = true
+		mouse_entered.connect(tips.inspect.bind(self))
+		mouse_exited.connect(tips.inspect.bind(null))
+
+func keyword_entries() -> Dictionary:
+	return {}
+
+func copy_face(view) -> void:
+	view.名称 = 名称
+	view.效果 = 效果
+	view.卡图 = 卡图
 
 # 由战斗系统在选定目标后调用。脚本需继承 RefCounted 并实现 execute(source, target)。
 func execute_effect(target = null) -> void:
@@ -80,29 +94,64 @@ func _label(content: String, rect: Rect2, font_size: int, color: Color, wrap := 
 		font_size -= 1
 	p.draw(get_canvas_item(), rect.position + Vector2(0, (rect.size.y - p.get_size().y) / 2), color)
 
-func _draw_frame(kind: String, panel: Color, description_height: int) -> void:
-	var scale_factor := minf(size.x / 320, size.y / 480)
-	draw_set_transform((size - Vector2(320, 480) * scale_factor) / 2, 0, Vector2.ONE * scale_factor)
-	_box(Rect2(1,1,318,478), INK, GOLD, 23, 4)
-	_box(Rect2(10,10,300,460), panel, Color("#96784c"), 15, 1)
-	_label(名称, Rect2(31,12,258,43), 25, Color("#fff1ca"))
-	_box(Rect2(15,57,290,224), INK, GOLD, 3, 2)
-	if 卡图:
-		var dest := Rect2(17,59,286,220)
-		var tex := 卡图.get_size()
-		var crop := dest.size / maxf(dest.size.x / tex.x, dest.size.y / tex.y)
-		draw_texture_rect_region(卡图, dest, Rect2((tex - crop)/2, crop))
-	_box(Rect2(16,287,288,155), Color("#f4e6c9"), GOLD, 9, 2)
-	_box(Rect2(112,268,96,32), INK, GOLD, 15, 2)
-	_label(kind, Rect2(112,268,96,32), 16, GOLD)
-	_label(效果, Rect2(31,306,258,description_height), 19, INK, true)
+const PAPER := Color("f1d9ae")
+const JADE := Color("17564f")
+const RED := Color("9f3422")
 
+func _art(dest: Rect2) -> void:
+	if not 卡图: return
+	var tex := 卡图.get_size()
+	var crop := dest.size / maxf(dest.size.x / tex.x, dest.size.y / tex.y)
+	draw_texture_rect_region(卡图, dest, Rect2((tex-crop)/2, crop))
 
-# 仅手牌区使用简化卡面，完整描述由战斗面板显示。
-func _draw_hand(summary: String, accent: Color) -> void:
-	draw_set_transform(Vector2.ZERO,0,size / Vector2(160,240))
-	_box(Rect2(1,1,158,238),INK,accent,13,4)
-	_label(名称,Rect2(6,5,148,40),24,Color("fff1ca"))
-	if 卡图:
-		draw_texture_rect(卡图,Rect2(6,46,148,114),false)
-	_label(summary,Rect2(4,167,152,62),26,accent)
+func _corners(w: float, h: float, inset: float, factor: float) -> void:
+	for sx in [-1,1]:
+		for sy in [-1,1]:
+			var line := PackedVector2Array()
+			for p in [Vector2(0,29),Vector2(0,0),Vector2(29,0),Vector2(29,8),Vector2(9,8),Vector2(9,19),Vector2(19,19),Vector2(19,13)]:
+				var v: Vector2 = p * factor + Vector2.ONE * inset
+				line.append(Vector2(v.x if sx==1 else w-v.x, v.y if sy==1 else h-v.y))
+			draw_polyline(line,GOLD,2.0,true)
+
+func _frame(is_unit: bool, keyword_text := "", rim := GOLD) -> void:
+	# 内缩牌框，为两个以底角为圆心的圆章留出出血空间。
+	var scale_factor := minf(size.x/320,size.y/480)
+	if hand_view:
+		scale_factor = minf(size.x/348,size.y/496)
+	var origin := (size-Vector2(320,496 if hand_view else 480)*scale_factor)/2
+	draw_set_transform(origin+Vector2(26,4)*scale_factor,0,Vector2.ONE*scale_factor)
+	var accent := JADE if is_unit else RED
+	_box(Rect2(0,0,268,450),INK,rim,7,7 if hand_view else 3)
+	_box(Rect2(6,6,256,438),INK,Color("98784c"),4,1)
+	_corners(268,450,10,0.78)
+	_label(名称,Rect2(35,6,198,43),39 if hand_view else 28,PAPER)
+	draw_rect(Rect2(12,51,244,132),GOLD)
+	_art(Rect2(14,53,240,128))
+	draw_rect(Rect2(12,185,244,224),PAPER)
+	draw_rect(Rect2(17,190,234,214),Color("ba925d"),false,1)
+	_box(Rect2(77,160,114,42),accent,GOLD,5,2)
+	draw_rect(Rect2(81,164,106,34),PAPER,false,1)
+	_label("随  从" if is_unit else "技  能",Rect2(77,160,114,42),26 if hand_view else 18,PAPER)
+	var body_size := 34 if hand_view else 18
+	while not hand_view and body_size > 16 and 效果.length() <= 14 and _font.get_string_size(效果,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size).x > 222:
+		body_size -= 1
+	if keyword_text.is_empty():
+		_label(效果,Rect2(23,210,222,182),body_size,INK,true)
+	else:
+		_label(keyword_text,Rect2(23,212,222,46),34 if hand_view else 22,RED,true)
+		_label(效果,Rect2(24,258,220,139),28 if hand_view else 19,INK,true)
+	for side in [-1,1]:
+		draw_line(Vector2(134+side*19,427),Vector2(134+side*88,427),Color("af894f"),1.5)
+	draw_circle(Vector2(134,427),10,GOLD,true,-1,true)
+	draw_circle(Vector2(134,427),8,INK,true,-1,true)
+	draw_circle(Vector2(134,427),6,GOLD,true,-1,true)
+	draw_rect(Rect2(131,424,6,6),INK)
+
+func _stats(frame: Rect2, radius: float, atk: int, hp: int) -> void:
+	for i in 2:
+		var center := Vector2(frame.position.x if i==0 else frame.end.x,frame.end.y)
+		draw_circle(center,radius,INK,true,-1,true)
+		draw_circle(center,radius-1.5,GOLD,true,-1,true)
+		draw_circle(center,radius-4,RED if i==0 else JADE,true,-1,true)
+		var bounds := Rect2(center-Vector2.ONE*(radius-4),Vector2.ONE*(radius-4)*2)
+		_label(str(atk if i==0 else hp),bounds,int(radius*1.18),Color.WHITE)

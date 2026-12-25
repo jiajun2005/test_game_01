@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://b71ecf6e0w5re" path="res://models/table/Table.glb" id="1_table"]
 [ext_resource type="PackedScene" uid="uid://cedej6hx65av8" path="res://models/compact/CompactBalance.glb" id="2_scale"]
 
+[ext_resource type="Script" path="res://player_table.gd" id="3_table"]
+[ext_resource type="Texture2D" path="res://cards/table_back.svg" id="4_back"]
+
 [sub_resource type="StandardMaterial3D" id="Shade"]
 transparency = 1
 shading_mode = 0
@@ -20,6 +23,7 @@ background_mode = 1
 background_color = Color(0.048, 0.055, 0.085, 1)
 
 [node name="PlayerTable" type="Node3D" unique_id=311131788]
+script = ExtResource("3_table")
 
 [node name="Table" parent="." unique_id=680464821 instance=ExtResource("1_table")]
 
@@ -32,7 +36,83 @@ cast_shadow = 0
 mesh = SubResource("Contact")
 
 [node name="PlayerCamera" type="Camera3D" parent="." unique_id=2145698252]
-transform = Transform3D(-4.371139e-08, 0.75470954, -0.656059, 0, 0.656059, 0.75470954, 1, 3.29894e-08, -2.867725e-08, -13, 18.655, 0)
+transform = Transform3D(-4.371139e-08, 0.812084, -0.583541, 0, 0.583541, 0.812084, 1, 3.29894e-08, -2.867725e-08, -13, 18.655, 0)
 environment = SubResource("Room")
 current = true
-fov = 45.0
+fov = 50.0
+
+
+[node name="DrawPile" type="Node3D" parent="."]
+position = Vector3(-7.75, 0.04, -8.35)
+
+[node name="Layers" type="Node3D" parent="DrawPile"]
+
+[node name="Back" type="Sprite3D" parent="DrawPile"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0.01, 0)
+pixel_size = 0.005
+texture = ExtResource("4_back")
+
+[node name="DiscardPile" type="Node3D" parent="."]
+position = Vector3(-7.75, 0.04, 8.35)
+
+[node name="Layers" type="Node3D" parent="DiscardPile"]
+
+[node name="Back" type="Sprite3D" parent="DiscardPile"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0.01, 0)
+pixel_size = 0.005
+texture = ExtResource("4_back")
+
+[node name="Cards" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TurnPanel" type="VBoxContainer" parent="Cards"]
+offset_left = 878.0
+offset_top = 280.0
+offset_right = 1054.0
+offset_bottom = 368.0
+theme_override_constants/separation = 8
+
+[node name="Phase" type="Label" parent="Cards/TurnPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.894, 0.678, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.1, 0.13, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "第 1 回合 · 我方"
+horizontal_alignment = 1
+
+[node name="EndTurn" type="Button" parent="Cards/TurnPanel"]
+custom_minimum_size = Vector2(176, 48)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 20
+text = "结束回合"
+
+[node name="EnemyTimer" type="Timer" parent="."]
+wait_time = 0.65
+one_shot = true
+
+[node name="EnemyMirror" type="Sprite3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 10.5, 0)
+pixel_size = 0.0088
+
+[node name="Surface" type="SubViewport" parent="EnemyMirror"]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(1200, 730)
+render_target_update_mode = 1
+
+[node name="Glass" type="Control" parent="EnemyMirror/Surface"]
+offset_right = 1200.0
+offset_bottom = 730.0
+mouse_filter = 2
+
+[node name="EnemyHand" type="Node3D" parent="."]
+position = Vector3(8.8, 5.5, 0)
