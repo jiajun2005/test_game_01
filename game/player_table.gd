@@ -11,7 +11,18 @@ const STEP := 0.105
 @onready var camera: Camera3D = $PlayerCamera
 @onready var hud: Control = $Cards
 @onready var stacks := [$DrawPile,$DiscardPile]
-enum Phase { PLAYER, ENEMY }
+enum Phase { PLAYER, ENEMY, FINISHED }
+const WIN_STEPS := 22
+const LOSS_STEPS := 18
+const STEP_LENGTH := 0.27
+const DEGREES_PER_STEP := 0.4
+@onready var beam: Node3D = $Balance/Fulcrum/BalanceBeam
+@onready var seal: Node3D = $JadeRail/JadeSeal
+var player_weight := 0
+var enemy_weight := 0
+var progress := 0
+var shown_steps := 0.0
+var movement: Tween
 var phase := Phase.PLAYER
 var round_no := 0
 @onready var turn_panel: VBoxContainer = $Cards/TurnPanel
@@ -49,7 +60,7 @@ var paper_mesh := BoxMesh.new()
 var tips := preload("res://cards/card_tips.gd").new()
 
 func _process(_delta: float) -> void:
-	if dragging: return
+	if dragging or phase == Phase.FINISHED: return
 	var candidate := hovered
 	if not candidate:
 		var index := _slot_at(hud.get_global_mouse_position())
@@ -78,9 +89,10 @@ func _ready() -> void:
 		hud.add_child(c)
 		deck.append(c)
 		if c is Unit: c.set_meta("base_hp",c.血量)
+	beam.get_node("Slider").hide()
+	$JadeRail.reparent(beam,true)
 	_create_slots()
 	deck.shuffle()
-	preload("res://cards/vanguard.gd").deploy(deck,_summon)
 	hud.draw.connect(_draw_labels)
 	hud.resized.connect(_layout)
 	get_window().mouse_exited.connect(_cancel_drag)
@@ -95,11 +107,68 @@ func _ready() -> void:
 		end_turn.add_theme_stylebox_override(state,style)
 		var key: String = "font_color" if state=="normal" else "font_"+state+"_color"
 		end_turn.add_theme_color_override(key,PAPER if state=="disabled" else INK)
-	end_turn.pressed.connect(_end_player_turn)
+	end_turn.pressed.connect(_turn_button_pressed)
 	enemy_timer.timeout.connect(_enemy_step)
 	mirror_glass.draw.connect(_draw_mirror)
 	$EnemyMirror.texture = mirror_surface.get_texture()
-	_start_player_turn()
+	preload("res://cards/vanguard.gd").deploy(deck,_summon)
+	if phase != Phase.FINISHED: _start_player_turn()
+	else: refresh()
+
+func _weight(first: int) -> int:
+	var total := 0
+	for i in range(first,first+4):
+		if units[i]:
+			total += units[i].血量 * (2 if (i%4) >= 2 else 1)
+	return total
+
+func _balance_changed() -> void:
+	if phase == Phase.FINISHED: return
+	player_weight = _weight(0)
+	enemy_weight = _weight(4)
+	var difference := player_weight-enemy_weight
+	var next := clampi(difference,-LOSS_STEPS,WIN_STEPS)
+	if progress != next:
+		progress = next
+		if movement: movement.kill()
+		# 两个属性共用插值曲线，每格的倾角和滑动距离固定。
+		movement = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		movement.tween_method(_move_balance,shown_steps,float(progress),0.38)
+	hud.queue_redraw()
+	if difference >= WIN_STEPS or difference <= -LOSS_STEPS:
+		phase = Phase.FINISHED
+		enemy_timer.stop()
+		for glow in highlights: glow.hide()
+		turn_label.text = "我方胜利" if difference > 0 else "我方失败"
+		turn_label.add_theme_color_override("font_color",Color("6df1ca") if difference>0 else Color("ff9672"))
+		end_turn.text = "再来一局"
+		end_turn.disabled = false
+		tips.inspect(null)
+
+func _move_balance(steps: float) -> void:
+	shown_steps = steps
+	beam.rotation.z = deg_to_rad(steps*DEGREES_PER_STEP)
+	seal.position.x = -steps*STEP_LENGTH
+
+func _turn_button_pressed() -> void:
+	if phase == Phase.FINISHED:
+		get_tree().reload_current_scene()
+	else:
+		_end_player_turn()
+
+func _draw_balance() -> void:
+	var accent := Color("63e4c3") if progress>0 else (Color("ff9274") if progress<0 else PAPER)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("151b20f5")
+	bg.border_color = GOLD
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(7)
+	hud.draw_set_transform(turn_panel.position-Vector2(0,126)*ratio,0,Vector2.ONE*ratio)
+	hud.draw_style_box(bg,Rect2(0,0,176,110))
+	hud.draw_string(font,Vector2(0,26),"我方 %d   ·   敌方 %d" % [player_weight,enemy_weight],HORIZONTAL_ALIGNMENT_CENTER,176,16,PAPER)
+	hud.draw_string(font,Vector2(0,61),"滑块  %+d 格" % progress,HORIZONTAL_ALIGNMENT_CENTER,176,23,accent)
+	hud.draw_line(Vector2(16,73),Vector2(160,73),Color("825533"),1.5)
+	hud.draw_string(font,Vector2(0,96),"胜 +%d    败 −%d" % [WIN_STEPS,LOSS_STEPS],HORIZONTAL_ALIGNMENT_CENTER,176,15,GOLD)
 
 func _start_player_turn() -> void:
 	round_no += 1
@@ -197,6 +266,9 @@ func _enemy_step() -> void:
 	_start_player_turn()
 
 func _show_enemy_action(target: int) -> void:
+	if phase == Phase.FINISHED:
+		refresh()
+		return
 	if target >= 0:
 		highlights[target].mesh.material.albedo_color = Color("fe704a")
 		highlights[target].show()
@@ -279,10 +351,12 @@ func _summon(c: Unit, index: int) -> bool:
 	c.hide()
 	faces[index] = face
 	c.health_changed.connect(_health_changed.bind(index,print_card))
-	return true
+	_balance_changed()
+	return phase != Phase.FINISHED
 
 func _health_changed(_before: int, hp: int, index: int, print_card: Unit) -> void:
 	var c := units[index]
+	_balance_changed()
 	if hp > 0:
 		c.copy_face(print_card)
 		print_card.get_viewport().render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -487,6 +561,7 @@ func _input(event: InputEvent) -> void:
 			_drop(-1)
 		return
 	if event is InputEventMouseMotion:
+		if phase == Phase.FINISHED: return
 		if dragging: _move_drag(event.position)
 		else: _hover(_hand_at(event.position))
 		return
@@ -523,6 +598,7 @@ func _input(event: InputEvent) -> void:
 
 func _draw_labels() -> void:
 	if view == 2: return
+	_draw_balance()
 	for i in 2:
 		var pos := camera.unproject_position(stacks[i].global_position + Vector3(-1.6,0,0))
 		if view == 1:
