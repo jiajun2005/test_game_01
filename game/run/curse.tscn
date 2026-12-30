@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://cards/01_templates/card_template.tscn" id="1"]
+[ext_resource type="Script" path="res://engine/card_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="curse"]
+script = ExtResource("2")
+id = "curse"
+display_name = "诅咒"
+card_type = "spell"
+hide_cost = true
+effect_text = "占用抽牌机会，可在香炉或商店移除。"
+
+[node name="Curse" instance=ExtResource("1")]
+definition = SubResource("curse")

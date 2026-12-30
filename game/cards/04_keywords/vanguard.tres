@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CardKeyword" format=3 uid="uid://evw6puduw0u7"]
+
+[ext_resource type="Script" uid="uid://6sh1wfw30p0h" path="res://cards/system/keyword.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "先遣"
+explanation = "开局抽牌前，自动从牌堆召唤至己方空位，不消耗费用。"
+rule = "vanguard"

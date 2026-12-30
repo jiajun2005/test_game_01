@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://ckcblmptdv7mu"]
+
+[ext_resource type="PackedScene" path="res://cards/01_templates/card_template.tscn" id="1"]
+[ext_resource type="Script" path="res://cards/02_library/101002.gd" id="ability"]
+[ext_resource type="Script" path="res://engine/card_definition.gd" id="definition"]
+
+[sub_resource type="Resource" id="data"]
+script = ExtResource("definition")
+ability = ExtResource("ability")
+id = "101002"
+display_name = "101002"
+card_type = "spell"
+cost = 1
+effect_text = "使一个仆从获得{attack_gain}点攻击力"
+parameters = Dictionary[String, int]({"attack_gain": 3})
+
+[node name="Card_101002" unique_id=901406465 instance=ExtResource("1")]
+layout_mode = 3
+anchors_preset = 0
+definition = SubResource("data")

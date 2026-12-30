@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://qwoej3418yau"]
+
+[ext_resource type="PackedScene" path="res://cards/01_templates/card_template.tscn" id="1"]
+[ext_resource type="Script" uid="uid://6sh1wfw30p0h" path="res://cards/system/keyword.gd" id="3_pagtf"]
+[ext_resource type="Script" path="res://cards/02_library/101003.gd" id="ability"]
+[ext_resource type="Script" uid="uid://cyaw6xjt2nnv3" path="res://engine/card_definition.gd" id="definition"]
+
+[sub_resource type="Resource" id="Resource_hghy2"]
+script = ExtResource("definition")
+id = "101003"
+display_name = "101003"
+card_type = "spell"
+cost = 1
+effect_text = "使一个仆从获得{heal}点血量"
+parameters = Dictionary[String, int]({
+"heal": 5
+})
+ability = ExtResource("ability")
+
+[node name="Card_101003" unique_id=436588230 instance=ExtResource("1")]
+layout_mode = 3
+anchors_preset = 0
+definition = SubResource("Resource_hghy2")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3 uid="uid://cqr1ss27yuf3c"]
+
+[ext_resource type="Script" uid="uid://beedibhqdtjf2" path="res://battles/plan.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://qwoej3418yau" path="res://cards/02_library/101003.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bg8oyc47va8jw" path="res://cards/02_library/101001.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://ckcblmptdv7mu" path="res://cards/02_library/101002.tscn" id="3_8ca1t"]
+
+[resource]
+script = ExtResource("1")
+formation = Array[PackedScene]([ExtResource("3"), ExtResource("3"), null, null])
+turns = [[[ExtResource("3"), ExtResource("3_8ca1t")]], [[ExtResource("3_8ca1t"), ExtResource("3_8ca1t"), ExtResource("2")]]]

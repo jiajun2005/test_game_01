@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3 uid="uid://dsa448f14r268"]
+
+[ext_resource type="Script" uid="uid://chjk5xg14bphg" path="res://cards/system/deck.gd" id="1"]
+[ext_resource type="PackedScene" path="res://cards/02_library/101001.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://cards/02_library/101002.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://cards/02_library/101003.tscn" id="4"]
+
+[resource]
+script = ExtResource("1")
+cards = Array[PackedScene]([ExtResource("2"), ExtResource("2"), ExtResource("2"), ExtResource("4"), ExtResource("4"), ExtResource("4"), ExtResource("3"), ExtResource("3"), ExtResource("3"), ExtResource("3")])

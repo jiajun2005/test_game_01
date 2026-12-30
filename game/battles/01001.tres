@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="PackedScene" path="res://cards/02_library/101001.tscn" id="1_6pk1u"]
+[ext_resource type="Script" path="res://battles/plan.gd" id="2_m42y6"]
+[ext_resource type="PackedScene" path="res://cards/02_library/101002.tscn" id="3_u36r7"]
+[ext_resource type="PackedScene" path="res://cards/02_library/101003.tscn" id="4_lo1d6"]
+
+[resource]
+script = ExtResource("2_m42y6")
+win_steps = 40
+loss_steps = 20
+formation = Array[PackedScene]([ExtResource("1_6pk1u"), ExtResource("1_6pk1u"), ExtResource("1_6pk1u"), null])
+turns = [[[ExtResource("1_6pk1u"), ExtResource("1_6pk1u")]], [[ExtResource("3_u36r7"), ExtResource("3_u36r7"), ExtResource("4_lo1d6")]]]

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ch6n2mf1kk770"]
+
+[ext_resource type="Script" uid="uid://c5xrvt7qgeb3j" path="res://battles/battle_editor.gd" id="1"]
+
+[node name="BattleEditor" type="ColorRect" unique_id=172432906]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.065, 0.1, 0.13, 1)
+script = ExtResource("1")

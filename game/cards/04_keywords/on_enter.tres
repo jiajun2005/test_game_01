@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CardKeyword" format=3]
+
+[ext_resource type="Script" path="res://cards/system/keyword.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "入场"
+explanation = "每次召唤此仆从时，立即执行一次它的效果。"
+rule = "enter"

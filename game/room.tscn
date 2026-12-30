@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/room/Floor.glb" id="Floor"]
+[ext_resource type="PackedScene" path="res://models/room/PlayerChair.glb" id="PlayerChair"]
+[ext_resource type="PackedScene" path="res://models/room/EnemyChair.glb" id="EnemyChair"]
+[ext_resource type="PackedScene" path="res://models/room/MoonMirror.glb" id="MoonMirror"]
+[ext_resource type="PackedScene" path="res://models/room/Brazier.glb" id="Brazier"]
+[ext_resource type="PackedScene" path="res://models/room/FoxMerchant.glb" id="FoxMerchant"]
+[ext_resource type="PackedScene" path="res://models/room/CardWorkbench.glb" id="CardWorkbench"]
+
+[sub_resource type="Gradient" id="Warm"]
+offsets = PackedFloat32Array(0, 0.34, 0.66, 1)
+colors = PackedColorArray(1, 0.51, 0.15, 0.63, 0.94, 0.28, 0.08, 0.3, 0.88, 0.19, 0.08, 0.093, 0.75, 0.15, 0.04, 0)
+
+[sub_resource type="GradientTexture2D" id="Glow"]
+gradient = SubResource("Warm")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="PlinthWood"]
+shading_mode = 0
+albedo_color = Color(0.22, 0.105, 0.095, 1)
+
+[sub_resource type="BoxMesh" id="Plinth"]
+material = SubResource("PlinthWood")
+size = Vector3(6.4, 4.2, 24.4)
+
+[node name="Room" type="Node3D"]
+
+[node name="Floor" parent="." instance=ExtResource("Floor")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+
+[node name="PlayerChair" parent="." instance=ExtResource("PlayerChair")]
+position = Vector3(-15, 0, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="EnemyChair" parent="." instance=ExtResource("EnemyChair")]
+position = Vector3(15, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="MirrorPlinth" type="MeshInstance3D" parent="."]
+position = Vector3(24, 2.1, 0)
+mesh = SubResource("Plinth")
+
+[node name="MoonMirror" parent="." instance=ExtResource("MoonMirror")]
+position = Vector3(24, 4.2, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Brazier" parent="." instance=ExtResource("Brazier")]
+position = Vector3(-10, 0, -18.5)
+
+[node name="Firelight" type="Sprite3D" parent="Brazier"]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+texture = SubResource("Glow")
+pixel_size = 0.085
+cast_shadow = 0
+
+[node name="EmberGlow" type="Sprite3D" parent="Brazier"]
+position = Vector3(0, 6, 0)
+texture = SubResource("Glow")
+pixel_size = 0.065
+billboard = 1
+cast_shadow = 0
+
+[node name="FoxMerchant" parent="." instance=ExtResource("FoxMerchant")]
+position = Vector3(9, 0, -21)
+rotation = Vector3(0, -0.72, 0)
+
+[node name="CardWorkbench" parent="." instance=ExtResource("CardWorkbench")]
+position = Vector3(8, 0, 21)
+rotation = Vector3(0, -2.37, 0)

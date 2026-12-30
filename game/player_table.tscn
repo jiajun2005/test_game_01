@@ -1,24 +1,18 @@
 [gd_scene format=3 uid="uid://bphj6vjf0r63l"]
 
-[ext_resource type="PackedScene" uid="uid://b71ecf6e0w5re" path="res://models/table/Table.glb" id="1_table"]
-[ext_resource type="PackedScene" uid="uid://cedej6hx65av8" path="res://models/compact/CompactBalance.glb" id="2_scale"]
+[ext_resource type="PackedScene" path="res://models/table/BalanceTable.glb" id="1_table"]
+[ext_resource type="Script" uid="uid://cwhcc0hjvg4io" path="res://player_table.gd" id="3_table"]
+[ext_resource type="Texture2D" uid="uid://ccisq2of5hk8k" path="res://cards/05_artwork/table_back.svg" id="4_back"]
+[ext_resource type="PackedScene" uid="uid://d1o0ulsxxha4l" path="res://models/compact/JadeRail.glb" id="5_rail"]
+[ext_resource type="PackedScene" path="res://room.tscn" id="6_room"]
 
-[ext_resource type="Script" path="res://player_table.gd" id="3_table"]
-[ext_resource type="Texture2D" path="res://cards/table_back.svg" id="4_back"]
+[ext_resource type="Shader" path="res://mirror.gdshader" id="mirror"]
 
-[ext_resource type="PackedScene" path="res://models/compact/JadeRail.glb" id="5_rail"]
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("mirror")
 
-[sub_resource type="StandardMaterial3D" id="Shade"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.065, 0.028, 0.075, 0.44)
-
-[sub_resource type="CylinderMesh" id="Contact"]
-material = SubResource("Shade")
-top_radius = 1.0
-bottom_radius = 1.0
-height = 0.002
-radial_segments = 40
+[sub_resource type="QuadMesh" id="Disk"]
+size = Vector2(15.2, 15.2)
 
 [sub_resource type="Environment" id="Room"]
 background_mode = 1
@@ -27,47 +21,52 @@ background_color = Color(0.048, 0.055, 0.085, 1)
 [node name="PlayerTable" type="Node3D" unique_id=311131788]
 script = ExtResource("3_table")
 
+[node name="Room" parent="." unique_id=1454528762 instance=ExtResource("6_room")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.8, 0)
+
+[node name="RoomCamera" type="Camera3D" parent="." unique_id=451421997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 41, 20)
+environment = SubResource("Room")
+fov = 38.0
+
 [node name="Table" parent="." unique_id=680464821 instance=ExtResource("1_table")]
+scale = Vector3(1, 1, 1.2)
 
-[node name="Balance" parent="." unique_id=2001048590 instance=ExtResource("2_scale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+[node name="Board" type="Node3D" parent="."]
+position = Vector3(0, 0.065, 0)
 
-[node name="JadeRail" parent="." instance=ExtResource("5_rail")]
-position = Vector3(0, 2.56, 0)
-
-[node name="ContactShadow" type="MeshInstance3D" parent="." unique_id=1778193637]
-transform = Transform3D(2.48, 0, 0, 0, 1, 0, 0, 0, 1.6, 0.12, 0.035, 0)
-cast_shadow = 0
-mesh = SubResource("Contact")
+[node name="JadeRail" parent="." unique_id=744621465 instance=ExtResource("5_rail")]
+position = Vector3(2, -1.17, 5.4)
+scale = Vector3(1, 1, 1.24)
 
 [node name="PlayerCamera" type="Camera3D" parent="." unique_id=2145698252]
-transform = Transform3D(-4.371139e-08, 0.812084, -0.583541, 0, 0.583541, 0.812084, 1, 3.29894e-08, -2.867725e-08, -13, 18.655, 0)
+transform = Transform3D(0, 0.8433914, -0.5372996, 0, 0.5372996, 0.8433914, 1, 0, 0, -21, 44, 0)
 environment = SubResource("Room")
 current = true
-fov = 50.0
+fov = 71.0
 
+[node name="DrawPile" type="Node3D" parent="." unique_id=1058720303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 0.04, -10.02)
 
-[node name="DrawPile" type="Node3D" parent="."]
-position = Vector3(-7.75, 0.04, -8.35)
+[node name="Layers" type="Node3D" parent="DrawPile" unique_id=47554298]
 
-[node name="Layers" type="Node3D" parent="DrawPile"]
-
-[node name="Back" type="Sprite3D" parent="DrawPile"]
+[node name="Back" type="Sprite3D" parent="DrawPile" unique_id=991107777]
 transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0.01, 0)
 pixel_size = 0.005
 texture = ExtResource("4_back")
 
-[node name="DiscardPile" type="Node3D" parent="."]
-position = Vector3(-7.75, 0.04, 8.35)
+[node name="DiscardPile" type="Node3D" parent="." unique_id=284904624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 0.04, 10.02)
 
-[node name="Layers" type="Node3D" parent="DiscardPile"]
+[node name="Layers" type="Node3D" parent="DiscardPile" unique_id=1578378093]
 
-[node name="Back" type="Sprite3D" parent="DiscardPile"]
+[node name="Back" type="Sprite3D" parent="DiscardPile" unique_id=2031347264]
 transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0.01, 0)
 pixel_size = 0.005
 texture = ExtResource("4_back")
 
-[node name="Cards" type="Control" parent="."]
+[node name="Cards" type="Control" parent="." unique_id=475208645]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -75,14 +74,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TurnPanel" type="VBoxContainer" parent="Cards"]
+[node name="TurnPanel" type="VBoxContainer" parent="Cards" unique_id=1859674753]
+layout_mode = 0
 offset_left = 878.0
 offset_top = 280.0
 offset_right = 1054.0
 offset_bottom = 368.0
 theme_override_constants/separation = 8
 
-[node name="Phase" type="Label" parent="Cards/TurnPanel"]
+[node name="Phase" type="Label" parent="Cards/TurnPanel" unique_id=810372307]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.894, 0.678, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.1, 0.13, 1)
@@ -91,7 +91,16 @@ theme_override_font_sizes/font_size = 18
 text = "第 1 回合 · 我方"
 horizontal_alignment = 1
 
-[node name="EndTurn" type="Button" parent="Cards/TurnPanel"]
+[node name="Cost" type="Label" parent="Cards/TurnPanel" unique_id=18941454]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.84, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "费用  3 / 3"
+horizontal_alignment = 1
+
+[node name="EndTurn" type="Button" parent="Cards/TurnPanel" unique_id=1764763236]
 custom_minimum_size = Vector2(176, 48)
 layout_mode = 2
 focus_mode = 0
@@ -99,25 +108,36 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 20
 text = "结束回合"
 
-[node name="EnemyTimer" type="Timer" parent="."]
+[node name="EnemyTimer" type="Timer" parent="." unique_id=1436817337]
 wait_time = 0.65
 one_shot = true
 
-[node name="EnemyMirror" type="Sprite3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 10.5, 0)
-pixel_size = 0.0088
+[node name="EnemyMirror" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.7, 16, 0)
+mesh = SubResource("Disk")
+material_override = SubResource("Glass")
+layers = 2
+cast_shadow = 0
 
 [node name="Surface" type="SubViewport" parent="EnemyMirror"]
+size = Vector2i(1536, 1536)
+gui_disable_input = true
+render_target_update_mode = 2
+
+[node name="Reflection" type="Camera3D" parent="EnemyMirror/Surface"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 25, 0)
+environment = SubResource("Room")
+cull_mask = 1048573
+current = true
+
+[node name="CardPrints" type="SubViewport" parent="."]
 disable_3d = true
 transparent_bg = true
 gui_disable_input = true
-size = Vector2i(1200, 730)
-render_target_update_mode = 1
 
-[node name="Glass" type="Control" parent="EnemyMirror/Surface"]
-offset_right = 1200.0
-offset_bottom = 730.0
+[node name="Glass" type="Control" parent="CardPrints"]
 mouse_filter = 2
 
 [node name="EnemyHand" type="Node3D" parent="."]
-position = Vector3(8.8, 5.5, 0)
+position = Vector3(13, 11.07, 0)
+rotation = Vector3(0, 0, 0.47)

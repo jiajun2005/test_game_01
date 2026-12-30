@@ -120,20 +120,58 @@ for s in [-1,1]:
    circle(u*s,v*q,.116,.018,gold,4)
   stroke([(s*u,q*v) for u,v in [(7,8.12),(9.95,8.12),(9.95,5.1)]],.056,.018,gold)
 finish()
-begin('BaguaInlay',(0,0,0),root)
-for j,(r,c) in enumerate([(4.9,'522829'),(4.73,bronze),(4.64,walnut),(4.43,'67302a'),(3.3,bronze),(3.22,walnut)]):
- circle(0,0,r,.007+j*.002,c,8,pi/8)
-for j,(r,c) in enumerate([(2.92,gold),(2.84,teal),(2.62,edge),(2.45,gold),(2.36,deep)]):
- circle(0,0,r,.019+j*.002,c,64)
-flat(arc(0,0,2.36,0,pi,32)+arc(-1.18,0,1.18,pi,2*pi,16)[1:]+arc(1.18,0,1.18,pi,0,16)[1:-1],.029,'dba857')
-circle(-1.18,0,.27,.031,deep,20);circle(1.18,0,.27,.031,'dba857',20)
-for j,bits in enumerate([7,3,5,1,0,4,2,6]):
- a=j*pi/4
- for h in range(3):
-  r=3.32+h*.28
-  for u,v in ([(-.77,.77)] if bits&(1<<h) else [(-.77,-.12),(.12,.77)]):
-   line(polar(*polar(0,0,r,a),u,a+pi/2),polar(*polar(0,0,r,a),v,a+pi/2),.145,.022,gold)
- circle(*polar(0,0,4.05,a+pi/8),.118,.022,gold,4)
+# Fixed inlay in board coordinates. The table node is stretched 1.2 across.
+def inlay(points,h,color):
+ flat([(x,-y/1.2) for x,y in points],h,color)
+def vein(points,width,h,color):
+ for (x,y),(u,v) in zip(points,points[1:]):
+  length=math.hypot(u-x,v-y)
+  a=(v-y)*width/(2*length);d=(x-u)*width/(2*length)
+  inlay([(x+a,y+d),(u+a,v+d),(u-a,v-d),(x-a,y-d)],h,color)
+def coin(x,y,r,h,color,n=40):
+ inlay(arc(x,y,r,n=n)[:-1],h,color)
+def tile(x,y,w,d,k,h,color):
+ inlay([(x+a,y+b) for a,b in [(-w+k,-d),(w-k,-d),(w,-d+k),(w,d-k),(w-k,d),(-w+k,d),(-w,d-k),(-w,-d+k)]],h,color)
+for side in [-1,1]:
+ begin('PlayerPan' if side<0 else 'EnemyPan',(0,0,0),root)
+ base,band=('163534','24605a') if side<0 else ('411f29','81332e')
+ for i,(inset,c) in enumerate([(0,edge),(.10,bronze),(.19,lit),(.26,walnut),(.37,gold),(.42,base)]):
+  tile(side*5.32,0,5.13-inset,7.58-inset,1.16-inset*.65,.006+i*.002,c)
+ for sign in [-1,1]:
+  # Curved brass slings and riveted shoulders around each pair of cards.
+  for w,h,c in [(.34,.018,bronze),(.105,.020,lit)]:
+   vein([(side*x,sign*y) for x,y in [(.55,1.35),(.55,5.3),(1.45,6.95),(9.05,6.95),(10.03,5.3),(10.03,1.35)]],w,h,c)
+  for x in [1.48,5.1,9.02]:
+   for i,(r,c) in enumerate([(.32,edge),(.25,gold),(.15,band),(.07,lit)]):
+    coin(side*x,sign*6.95,r,.022+i*.002,c,8)
+  for row,x in enumerate([2.65,7.55]):
+   # Engraved multipliers read from the player side.
+   y=sign*5.84
+   for i,(r,c) in enumerate([(1.04,edge),(.96,gold),(.88,band)]):
+    tile(side*x,y,r,.84*r,.29,.023+i*.002,c)
+   glyphs=[[(-.24,-.52),(.24,-.10)],[(.24,-.52),(-.24,-.10)]]
+   glyphs+=([[(.24,.10),(.44,.32),(-.44,.32)],[(-.44,.07),(-.44,.56)]] if row==0 else [[(.31,.05),(.44,.19),(.44,.47),(.32,.58),(.12,.58),(-.37,.06),(-.44,.06),(-.44,.60)]])
+   for points in glyphs:vein([(side*x+a,y+d) for a,d in points],.135,.031,hi)
+ finish()
+begin('BrassBeam',(0,0,0),root)
+for i,(w,c) in enumerate([(1.05,edge),(.94,gold),(.82,bronze),(.67,walnut),(.52,edge),(.12,gold)]):
+ tile(0,0,10.45,w,.32 if w>.4 else .07,.032+i*.002,c)
+for s in [-1,1]:
+ for j in range(14):
+  x=s*(1.66+j*.54)
+  for q in [-1,1]:
+   vein([(x,q*.24),(x,q*(.66 if j%3==0 else .47))],.083,.044,lit)
+ for i,(r,c) in enumerate([(.67,bronze),(.54,lit),(.42,edge),(.29,teal),(.15,mint)]):
+  coin(s*9.68,0,r,.045+i*.002,c,8)
+finish()
+begin('FixedPivot',(0,0,0),root)
+for i,(r,c) in enumerate([(1.62,edge),(1.54,gold),(1.43,bronze),(1.34,edge),(1.15,lit),(1.06,deep)]):
+ coin(0,0,r,.047+i*.002,c,64)
+for j in range(16):
+ a=j*pi/8
+ inlay([polar(0,0,r,t) for r,t in [(1.17,a),(1.26,a-.14),(1.40,a),(1.26,a+.14)]],.059,gold)
+inlay(arc(0,0,1.04,0,pi,32)+arc(-.52,0,.52,pi,2*pi,16)[1:]+arc(.52,0,.52,pi,0,16)[1:-1],.061,lit)
+coin(-.52,0,.15,.063,deep);coin(.52,0,.15,.063,lit)
 finish()
 # Tapered legs with flared horse-hoof feet
 for sx in [-1,1]:
@@ -224,11 +262,11 @@ b.ops.object.select_all(action='DESELECT')
 for o in sc.objects:
  if o.type=='MESH':o.select_set(True)
 b.context.view_layer.objects.active=root
-b.ops.export_scene.gltf(filepath=path('Table.glb'),use_selection=True,export_vertex_color='ACTIVE',export_yup=True)
+b.ops.export_scene.gltf(filepath=path('../../game/models/table/BalanceTable.glb'),use_selection=True,export_vertex_color='ACTIVE',export_yup=True)
 print('TRIS',sum(len(p.vertices)-2 for o in sc.objects if o.type=='MESH' for p in o.data.polygons))
-b.ops.wm.save_as_mainfile(filepath=path('Table.blend'))
+b.ops.wm.save_as_mainfile(filepath=path('BalanceTable.blend'))
 import json,struct
-file=path('Table.glb')
+file=path('../../game/models/table/BalanceTable.glb')
 raw=open(file,'rb').read()
 end=20+int.from_bytes(raw[12:16],'little')
 doc=json.loads(raw[20:end])
@@ -272,21 +310,3 @@ data=json.dumps(doc,separators=(',',':')).encode()
 data+=b' '*(-len(data)%4)
 buf+=bytes(-len(buf)%4)
 open(file,'wb').write(raw[:8]+struct.pack('<II',28+len(data)+len(buf),len(data))+b'JSON'+data+struct.pack('<I',len(buf))+b'BIN\0'+buf)
-for i in range(4):
- b.ops.mesh.primitive_circle_add(vertices=64,radius=1,fill_type='NGON',location=(.4,.4,-10.95+.03*i))
- o=b.context.object;o.scale=(17-i,13-i*.72,1)
- m=mat.copy()
- e=next(v for v in m.node_tree.nodes if v.type=='EMISSION')
- m.node_tree.links.remove(e.inputs[0].links[0])
- e.inputs[0].default_value=rgb(['bcb0a6','b4a49d','ab9a94','a4928e'][i])+[1]
- o.data.materials.append(m)
-sc.render.filepath=path('Preview.png');b.ops.render.render(write_still=True)
-scale=path('scale.blend')
-if not os.path.exists(scale):scale=path('../balance/Balance.blend')
-with b.data.libraries.load(scale) as (data,loaded):
- loaded.objects=[v for v in data.objects if v!='Camera']
-for obj in loaded.objects:
- if obj:sc.collection.objects.link(obj)
-cam.location=(-32,-6,28);aim(-2.9);cam.data.ortho_scale=36
-sc.render.filepath=path('WithBalance.png');b.ops.render.render(write_still=True)
-
